@@ -14,22 +14,30 @@ import com.example.ripple.data.SqlMessageRepository
 import com.example.ripple.data.SqlProfileRepository
 import com.example.ripple.data.ThemeMode
 import com.example.ripple.domain.AppClock
+import com.example.ripple.domain.AppVisibility
 import com.example.ripple.domain.ChatActions
+import com.example.ripple.domain.ContactActions
+import com.example.ripple.domain.Enrollment
 import com.example.ripple.domain.GroupActions
 import com.example.ripple.domain.IdGenerator
 import com.example.ripple.domain.IncomingMessage
+import com.example.ripple.domain.MeshController
 import com.example.ripple.domain.MessagingEngine
 import com.example.ripple.domain.Outbox
 import com.example.ripple.domain.Payload
 import com.example.ripple.domain.PayloadCodec
+import com.example.ripple.domain.PeerDirectory
+import com.example.ripple.domain.PermissionMonitor
 import com.example.ripple.domain.Receiver
 import com.example.ripple.domain.SessionManager
+import com.example.ripple.fake.FakeBackendService
 import com.example.ripple.fake.FakeCrypto
 import com.example.ripple.fake.FakeIdentityService
 import com.example.ripple.fake.FakeMeshService
 import com.example.ripple.model.Message
 import com.example.ripple.model.MessageStatus
 import com.example.ripple.model.PeerId
+import com.example.ripple.model.PermissionItem
 import com.example.ripple.model.User
 import com.example.ripple.service.DeliveryDecision
 import com.example.ripple.service.Envelope
@@ -92,6 +100,15 @@ class TestApp(private val scope: TestScope) {
         mesh, receiver, sessions, outbox, outgoing, contacts, clock, config, scope.backgroundScope,
     )
     val chat = ChatActions(outgoing, outbox, mesh, settings)
+
+    val backend = FakeBackendService(clock::now)
+    val enrollment = Enrollment(identity, backend, profile, clock)
+    var permissionItems = emptyList<PermissionItem>()
+    val permissions = PermissionMonitor { permissionItems }
+    val visibility = AppVisibility()
+    val meshController = MeshController(mesh, outbox, permissions, profile, visibility, scope.backgroundScope)
+    val directory = PeerDirectory(mesh, contacts, config)
+    val contactActions = ContactActions(contacts, profile, outgoing, outbox, sessions, directory, chat)
 
     suspend fun start() {
         profile.save(User(ME, "me", "Me", Long.MAX_VALUE))
