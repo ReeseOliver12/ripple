@@ -36,11 +36,3 @@ class UnavailableIdentityService : IdentityService {
 
     private fun unavailable(): Nothing = throw IdentityException.Unavailable()
 }
-
-class UnavailableBackendService : BackendService {
-    override suspend fun startEnrollment(idToken: String, keys: PublicKeys): EnrollmentChallenge = unavailable()
-    override suspend fun startRenewal(keys: PublicKeys): EnrollmentChallenge = unavailable()
-    override suspend fun finishEnrollment(challengeId: String, proof: ByteArray): IssuedCertificate = unavailable()
-
-    private fun unavailable(): Nothing = throw BackendException(BackendException.Reason.UNAVAILABLE)
-}
