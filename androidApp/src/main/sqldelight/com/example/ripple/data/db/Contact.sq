@@ -7,7 +7,8 @@ CREATE TABLE contact (
   verified INTEGER NOT NULL DEFAULT 0,
   blocked INTEGER NOT NULL DEFAULT 0,
   lastSeen INTEGER,
-  requestState TEXT NOT NULL DEFAULT 'NONE'
+  requestState TEXT NOT NULL DEFAULT 'NONE',
+  previousPeerId TEXT
 );
 
 CREATE INDEX contact_user ON contact(userId);
@@ -44,6 +45,9 @@ UPDATE contact SET blocked = ? WHERE peerId = ?;
 
 setLastSeen:
 UPDATE contact SET lastSeen = ? WHERE peerId = ?;
+
+setPreviousPeerId:
+UPDATE contact SET previousPeerId = ? WHERE peerId = ?;
 
 deleteAll:
 DELETE FROM contact;
