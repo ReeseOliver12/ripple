@@ -17,7 +17,7 @@ CREATE TABLE message (
 
 CREATE INDEX message_order ON message(conversationId, sortKey, senderId);
 
-insert:
+insertRow:
 INSERT INTO message(id, conversationId, senderId, outgoing, body, sortKey, createdAt, status, seen)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
@@ -28,7 +28,7 @@ WHERE conversationId = ? AND deleted = 0
 ORDER BY sortKey DESC, senderId DESC, localId DESC
 LIMIT ?;
 
-search:
+searchText:
 SELECT * FROM message
 WHERE conversationId = :conversationId AND deleted = 0 AND body LIKE :pattern ESCAPE '!'
 ORDER BY sortKey, senderId, localId;
@@ -62,7 +62,7 @@ UPDATE message SET seen = 1 WHERE conversationId = ? AND outgoing = 0;
 setStatus:
 UPDATE message SET status = ? WHERE senderId = ? AND id = ?;
 
-remove:
+removeRow:
 UPDATE message SET deleted = 1, body = '' WHERE senderId = ? AND id = ?;
 
 removeConversation:

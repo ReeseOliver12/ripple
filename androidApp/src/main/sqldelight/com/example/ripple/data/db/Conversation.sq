@@ -7,7 +7,7 @@ CREATE TABLE conversation (
   draft TEXT NOT NULL DEFAULT ''
 );
 
-all:
+selectAll:
 SELECT * FROM conversation ORDER BY id;
 
 byId:
@@ -25,7 +25,7 @@ UPDATE conversation SET unreadCount = unreadCount + 1 WHERE id = ?;
 setUnread:
 UPDATE conversation SET unreadCount = ? WHERE id = ?;
 
-delete:
+deleteRow:
 DELETE FROM conversation WHERE id = ?;
 
 deleteAll:

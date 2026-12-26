@@ -13,7 +13,7 @@ CREATE TABLE contact (
 
 CREATE INDEX contact_user ON contact(userId);
 
-all:
+selectAll:
 SELECT * FROM contact ORDER BY peerId;
 
 byId:

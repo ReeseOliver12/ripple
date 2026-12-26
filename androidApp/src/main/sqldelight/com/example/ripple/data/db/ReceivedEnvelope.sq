@@ -6,10 +6,10 @@ CREATE TABLE received_envelope (
   PRIMARY KEY (sourceId, messageId)
 );
 
-count:
+countRows:
 SELECT COUNT(*) FROM received_envelope WHERE sourceId = ? AND messageId = ?;
 
-insert:
+insertRow:
 INSERT OR IGNORE INTO received_envelope(sourceId, messageId, receivedAt) VALUES (?, ?, ?);
 
 deleteBefore:

@@ -96,7 +96,7 @@ class GroupStore(
             val old = known != null && update.version <= known.version
             if (old && sourceId == known?.adminId) {
                 // A repeat or an overtaken update. Accept it so the sender stops sending it.
-                receivedEnvelopeQueries.insert(sourceId.value, envelopeId, clock.now())
+                receivedEnvelopeQueries.insertRow(sourceId.value, envelopeId, clock.now())
                 return@transaction IncomingResult.Accepted()
             }
             if (!allowed || old) return@transaction IncomingResult.Refused
@@ -117,7 +117,7 @@ class GroupStore(
             )
             if (!isValid(group)) return@transaction IncomingResult.Refused
 
-            receivedEnvelopeQueries.insert(sourceId.value, envelopeId, clock.now())
+            receivedEnvelopeQueries.insertRow(sourceId.value, envelopeId, clock.now())
             store(group)
             if (leaving && known?.adminId != group.adminId && group.adminId != me) {
                 // The admin changed before our request was handled, so ask the new one.
@@ -136,7 +136,7 @@ class GroupStore(
             if (me == null || group == null || group.adminId != me || group.state != GroupState.ACTIVE) {
                 return@transaction IncomingResult.Refused
             }
-            receivedEnvelopeQueries.insert(sourceId.value, envelopeId, clock.now())
+            receivedEnvelopeQueries.insertRow(sourceId.value, envelopeId, clock.now())
             if (sourceId !in group.members) return@transaction IncomingResult.Accepted()
             val changed = group.copy(members = group.members - sourceId, version = group.version + 1)
             store(changed)

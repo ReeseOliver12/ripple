@@ -7,10 +7,10 @@ CREATE TABLE profile (
   certificateExpiresAt INTEGER NOT NULL DEFAULT 0
 );
 
-current:
+selectCurrent:
 SELECT * FROM profile WHERE id = 1;
 
-save:
+saveRow:
 INSERT OR REPLACE INTO profile(id, peerId, userId, displayName, certificateExpiresAt)
 VALUES (1, ?, ?, ?, ?);
 

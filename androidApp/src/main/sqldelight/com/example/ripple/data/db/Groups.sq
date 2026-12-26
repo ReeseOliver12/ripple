@@ -14,13 +14,13 @@ CREATE TABLE group_member (
   PRIMARY KEY (groupId, peerId)
 );
 
-all:
+selectAll:
 SELECT * FROM group_info ORDER BY id;
 
 byId:
 SELECT * FROM group_info WHERE id = ?;
 
-save:
+saveRow:
 INSERT OR REPLACE INTO group_info(id, name, adminId, version, state) VALUES (?, ?, ?, ?, ?);
 
 setState:

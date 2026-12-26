@@ -21,7 +21,7 @@ CREATE TABLE delivery (
 CREATE INDEX delivery_peer ON delivery(peerId, status);
 CREATE INDEX delivery_message ON delivery(messageId);
 
-insert:
+insertRow:
 INSERT INTO delivery(envelopeId, messageId, peerId, kind, refId, payload, status, createdAt, updatedAt)
 VALUES (?, ?, ?, ?, ?, ?, 'PENDING', ?, ?);
 

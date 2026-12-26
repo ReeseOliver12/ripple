@@ -18,7 +18,7 @@ class SqlConversationRepository(
     groups: GroupRepository,
 ) : ConversationRepository {
     override val conversations: Flow<List<Conversation>> = combine(
-        db.list(db.database.conversationQueries.all()),
+        db.list(db.database.conversationQueries.selectAll()),
         db.list(db.database.messageQueries.newestPerConversation()),
         contacts.known,
         groups.groups,
@@ -77,7 +77,7 @@ class SqlMessageRepository(
 
     override fun search(conversationId: String, text: String): Flow<List<Message>> {
         val escaped = text.replace("!", "!!").replace("%", "!%").replace("_", "!_")
-        val rows = db.list(db.database.messageQueries.search(conversationId, "%$escaped%"))
+        val rows = db.list(db.database.messageQueries.searchText(conversationId, "%$escaped%"))
         return combine(rows, names) { found, names ->
             found.map { it.toMessage(names.nameOf(it.senderId)) }
         }
@@ -107,7 +107,7 @@ class SqlMessageRepository(
 
 class SqlGroupRepository(private val db: LocalDb) : GroupRepository {
     override val groups: Flow<List<Group>> = combine(
-        db.list(db.database.groupsQueries.all()),
+        db.list(db.database.groupsQueries.selectAll()),
         db.list(db.database.groupsQueries.allMembers()),
     ) { rows, members ->
         val byGroup = members.groupBy({ it.groupId }, { PeerId(it.peerId) })

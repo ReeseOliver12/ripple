@@ -27,7 +27,7 @@ fun RippleDatabase.insertMessage(
     sortKey: Long = 1,
     outgoing: Boolean = false,
 ) {
-    messageQueries.insert(
+    messageQueries.insertRow(
         id, conversationId, sender.value, if (outgoing) 1L else 0L, body, sortKey, 1_000L, "DELIVERED", 0L,
     )
 }

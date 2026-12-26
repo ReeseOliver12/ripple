@@ -61,7 +61,7 @@ internal fun RippleDatabase.findGroup(id: String): Group? =
     )
 
 internal fun RippleDatabase.saveGroup(group: Group) {
-    groupsQueries.save(group.id, group.name, group.adminId.value, group.version, group.state.name)
+    groupsQueries.saveRow(group.id, group.name, group.adminId.value, group.version, group.state.name)
     groupsQueries.clearMembers(group.id)
     group.members.forEachIndexed { index, member ->
         groupsQueries.addMember(group.id, member.value, index.toLong())

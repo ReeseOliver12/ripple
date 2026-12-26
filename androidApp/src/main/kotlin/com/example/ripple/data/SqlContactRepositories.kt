@@ -10,15 +10,15 @@ import kotlinx.coroutines.flow.map
 
 class SqlProfileRepository(private val db: LocalDb) : ProfileRepository {
     override val user: Flow<User?> =
-        db.oneOrNull(db.database.profileQueries.current()).map { it?.toUser() }.distinctUntilChanged()
+        db.oneOrNull(db.database.profileQueries.selectCurrent()).map { it?.toUser() }.distinctUntilChanged()
 
     override suspend fun current(): User? = db.transaction {
-        profileQueries.current().executeAsOneOrNull()?.toUser()
+        profileQueries.selectCurrent().executeAsOneOrNull()?.toUser()
     }
 
     override suspend fun save(user: User) {
         db.transaction {
-            profileQueries.save(user.peerId.value, user.userId, user.displayName, user.certificateExpiresAt)
+            profileQueries.saveRow(user.peerId.value, user.userId, user.displayName, user.certificateExpiresAt)
         }
     }
 
@@ -33,7 +33,7 @@ class SqlProfileRepository(private val db: LocalDb) : ProfileRepository {
 
 class SqlContactRepository(private val db: LocalDb) : ContactRepository {
     override val known: Flow<List<Contact>> =
-        db.list(db.database.contactQueries.all()).map { rows -> rows.map { it.toContact() } }.distinctUntilChanged()
+        db.list(db.database.contactQueries.selectAll()).map { rows -> rows.map { it.toContact() } }.distinctUntilChanged()
 
     override val contacts: Flow<List<Contact>> = known.map { all ->
         all.filter { it.requestState == RequestState.ACCEPTED }.sortedBy { it.displayName.lowercase() }

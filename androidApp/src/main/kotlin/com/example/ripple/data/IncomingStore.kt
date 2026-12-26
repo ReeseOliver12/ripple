@@ -31,7 +31,7 @@ class IncomingStore(
     private val clock: AppClock,
 ) {
     suspend fun isKnown(sourceId: PeerId, envelopeId: String): Boolean = db.transaction {
-        receivedEnvelopeQueries.count(sourceId.value, envelopeId).executeAsOne() > 0L
+        receivedEnvelopeQueries.countRows(sourceId.value, envelopeId).executeAsOne() > 0L
     }
 
     suspend fun isBlocked(sourceId: PeerId): Boolean = db.transaction { findContact(sourceId)?.blocked == true }
@@ -118,7 +118,7 @@ class IncomingStore(
         }
 
     private fun RippleDatabase.recordEnvelope(sourceId: PeerId, envelopeId: String) {
-        receivedEnvelopeQueries.insert(sourceId.value, envelopeId, clock.now())
+        receivedEnvelopeQueries.insertRow(sourceId.value, envelopeId, clock.now())
     }
 
     private fun RippleDatabase.insertIncoming(
@@ -128,7 +128,7 @@ class IncomingStore(
         body: String,
         sortKey: Long,
     ) {
-        messageQueries.insert(
+        messageQueries.insertRow(
             messageId, conversationId, senderId.value, 0L, body, sortKey, clock.now(),
             MessageStatus.DELIVERED.name, 0L,
         )

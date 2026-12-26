@@ -30,7 +30,7 @@ class MigrationTest {
         RippleDatabase.Schema.migrate(driver, 1, RippleDatabase.Schema.version)
 
         val database = RippleDatabase(driver)
-        val profile = database.profileQueries.current().executeAsOne()
+        val profile = database.profileQueries.selectCurrent().executeAsOne()
         assertEquals("Me", profile.displayName)
         assertEquals(0L, profile.certificateExpiresAt)
         val contact = database.contactQueries.byId(ALICE.value).executeAsOne()

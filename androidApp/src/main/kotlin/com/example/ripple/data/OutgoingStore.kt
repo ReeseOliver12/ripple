@@ -61,7 +61,7 @@ class OutgoingStore(
         val now = clock.now()
         // With nobody else in the group there is nothing to wait for.
         val status = if (recipients.isEmpty()) MessageStatus.SENT else MessageStatus.PENDING
-        messageQueries.insert(messageId, conversationId, me.value, 1L, body, sortKey, now, status.name, 1L)
+        messageQueries.insertRow(messageId, conversationId, me.value, 1L, body, sortKey, now, status.name, 1L)
 
         val kind = if (type == ConversationType.AI) OutgoingKind.AI_TEXT else OutgoingKind.TEXT
         val payload = if (type == ConversationType.AI) {
@@ -71,7 +71,7 @@ class OutgoingStore(
             PayloadCodec.encode(Payload.Text(messageId, groupId, sortKey, body))
         }
         recipients.forEach { peer ->
-            deliveryQueries.insert(
+            deliveryQueries.insertRow(
                 ids.newId(), messageId, peer.value, kind.name, conversationId, payload, now, now,
             )
         }
@@ -80,7 +80,7 @@ class OutgoingStore(
 
     suspend fun queueProfile(peerId: PeerId) {
         db.transaction {
-            val name = profileQueries.current().executeAsOneOrNull()?.displayName
+            val name = profileQueries.selectCurrent().executeAsOneOrNull()?.displayName
             if (!name.isNullOrBlank()) {
                 // Only the latest name matters.
                 deliveryQueries.deleteControl(OutgoingKind.PROFILE.name, "", peerId.value)
@@ -189,7 +189,7 @@ class OutgoingStore(
             emptyList()
         }
         if (row.outgoing == 1L) deliveryQueries.deleteForMessage(messageId)
-        messageQueries.remove(senderId.value, messageId)
+        messageQueries.removeRow(senderId.value, messageId)
         val unread = messageQueries.unseen(row.conversationId).executeAsList().size
         conversationQueries.setUnread(unread.toLong(), row.conversationId)
         toCancel
@@ -208,7 +208,7 @@ class OutgoingStore(
             conversationQueries.setUnread(0L, conversationId)
             conversationQueries.setDraft("", conversationId)
         } else {
-            conversationQueries.delete(conversationId)
+            conversationQueries.deleteRow(conversationId)
         }
         toCancel
     }
@@ -267,7 +267,7 @@ class OutgoingStore(
 }
 
 internal fun RippleDatabase.myPeerId(): PeerId? =
-    profileQueries.current().executeAsOneOrNull()?.let { PeerId(it.peerId) }
+    profileQueries.selectCurrent().executeAsOneOrNull()?.let { PeerId(it.peerId) }
 
 internal fun RippleDatabase.queueControl(
     peerId: PeerId,
@@ -277,7 +277,7 @@ internal fun RippleDatabase.queueControl(
     ids: IdGenerator,
     now: Long,
 ) {
-    deliveryQueries.insert(
+    deliveryQueries.insertRow(
         ids.newId(), null, peerId.value, kind.name, refId, PayloadCodec.encode(payload), now, now,
     )
 }

@@ -30,8 +30,8 @@ class MainActivity : ComponentActivity() {
         openChatFrom(intent)
     }
 
-    private fun openChatFrom(intent: Intent) {
-        intent.getStringExtra(EXTRA_CONVERSATION_ID)?.let(openChatRequests::request)
+    private fun openChatFrom(intent: Intent?) {
+        intent?.getStringExtra(EXTRA_CONVERSATION_ID)?.let(openChatRequests::request)
     }
 }
 
