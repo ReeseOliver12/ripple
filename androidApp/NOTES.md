@@ -2,7 +2,7 @@
 
 ## Not built, not tested
 
-This code was written on a computer without Java or the Android SDK. **It has never been compiled, and no Kotlin test has been run.** Expect some compile errors on the first build.
+The app was written on a computer without Java or the Android SDK. **It has never been compiled, and no Kotlin test has been run.** Expect some compile errors on the first build.
 
 Run this first:
 
@@ -11,7 +11,9 @@ Run this first:
 ./gradlew :androidApp:assembleRelease
 ```
 
-What was checked without a build:
+The login server in `backend/` is separate. Its 12 tests were run and pass on Node 24, but only with made-up Google tokens. It has not been tried with a real Google account, a real phone or a real host.
+
+What was checked in the app without a build:
 - Every SQL statement in the `.sq` files was accepted by SQLite 3 (through Python, not SQLDelight).
 - The version 1 schema plus `1.sqm` gives the same tables as a new install.
 - A script compared `com.example.ripple` imports, query argument counts and Koin argument counts with the code.
@@ -20,7 +22,7 @@ What needs a real phone, because no unit test covers it:
 - SQLCipher, the Keystore key and DataStore
 - Permission dialogs on Android 11, 12, 13 and 17
 - Notifications with the app closed, and tapping one
-- Google sign-in, which also needs a client ID
+- Google sign-in with the login server, which needs a client ID, a hosted server and the real identity service
 - The debug screen
 
 If SQLDelight or the Kotlin serialization plugin fails to load, first try adding both to the root `build.gradle.kts` with `apply false`. They are applied only in `androidApp/build.gradle.kts`, because the root file was off limits.
@@ -30,14 +32,16 @@ If SQLDelight or the Kotlin serialization plugin fails to load, first try adding
 | Value | Where |
 |---|---|
 | Google **web** client ID | `AppConfig(googleServerClientId = "...")` in `src/release/.../di/ServiceModule.kt` |
+| Login server address, `https://...` | `AppConfig(backendUrl = "...")` in the same file |
+| Server signing key | Made with `npm run keygen`. See `backend/README.md` |
+| Server public key | Printed by `npm run keygen`. The Security and Desktop teams pin it |
 | AI PC's PeerID, 32 hex characters | `AppConfig(aiPeerId = PeerId("..."))` in the same file |
-| Real Mesh, Identity and backend adapters | Replace the three `Unavailable...` classes in the same file |
-| Backend URL | Belongs in the real `BackendService` adapter. No backend exists yet |
+| Real Mesh and Identity adapters | Replace the two `Unavailable...` classes in the same file |
 | Real screens | Replace `RippleRoot()` in `src/release/.../RippleRoot.kt` and `src/debug/.../RippleRoot.kt` |
 
 The app's package name and signing certificate SHA-1 must also be registered in Google Cloud for sign-in to work.
 
-Until the adapters exist, a release build stops at sign-in and shows "unavailable". This is expected.
+Until the real Identity adapter exists, a release build stops at sign-in and shows "unavailable", even with the server running. The keys and proofs that the server checks come from the Security team's code.
 
 ## Trying it in debug
 
@@ -107,6 +111,11 @@ None of these authors state support for Kotlin 2.5.0 by name. They were built wi
 - A member who leaves while the admin is changing sends the request to the new admin too.
 - If the admin leaves and a member has not received that update, the member refuses the new admin's updates until it arrives.
 - Messages still waiting for a removed member are dropped.
+
+**Login server**
+- It is in `androidApp/backend/` because no team in the root `AGENTS.md` owns it. It can move to its own folder later.
+- The certificate field sizes and the proof layout are our choice. The Security team must agree. See `backend/README.md`.
+- The user ID in a certificate is random, so other people never see the Google account ID.
 
 **Wipe**
 - The database rows are deleted and overwritten with zeros, but the empty encrypted file and its key stay. Deleting the open file would break screens that are still using it.
