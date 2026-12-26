@@ -47,7 +47,7 @@ class CreateGroupViewModel(
         viewModelScope.launch {
             val groupId = groups.create(current.name, current.selected.toList())
             form.update {
-                it.copy(creating = false, createdConversationId = groupId?.let(Conversation::groupId))
+                it.copy(creating = false, createdConversationId = groupId?.let { id -> Conversation.groupId(id) })
             }
         }
     }
