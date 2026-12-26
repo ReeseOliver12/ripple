@@ -30,6 +30,7 @@ class CreateGroupViewModel(
                 form.update { it.copy(name = action.name.take(MessageLimits.MAX_NAME_LENGTH)) }
             is CreateGroupAction.ToggleMember -> form.update { it.copy(selected = toggle(it.selected, action.peerId)) }
             CreateGroupAction.Create -> create()
+            CreateGroupAction.Opened -> form.value = CreateGroupUiState()
         }
     }
 
