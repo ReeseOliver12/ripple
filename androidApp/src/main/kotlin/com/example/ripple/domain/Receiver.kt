@@ -1,6 +1,7 @@
 package com.example.ripple.domain
 
 import com.example.ripple.AppConfig
+import com.example.ripple.data.GroupStore
 import com.example.ripple.data.IncomingResult
 import com.example.ripple.data.IncomingStore
 import com.example.ripple.data.OutgoingStore
@@ -19,6 +20,8 @@ import kotlinx.coroutines.sync.withLock
 class Receiver(
     private val incoming: IncomingStore,
     private val outgoing: OutgoingStore,
+    private val groups: GroupStore,
+    private val outbox: Outbox,
     private val sessions: SessionManager,
     private val identity: IdentityService,
     private val notifier: MessageNotifier,
@@ -40,6 +43,7 @@ class Receiver(
         }
         return when (result) {
             is IncomingResult.Accepted -> {
+                outbox.requestFlush(result.notify)
                 result.message?.let { notifier.onMessage(it) }
                 DeliveryDecision.Accepted
             }
@@ -72,7 +76,9 @@ class Receiver(
             is Payload.Text -> incoming.saveText(source, envelope.messageId, payload)
             is Payload.Read -> incoming.saveRead(source, envelope.messageId, payload)
             is Payload.Profile -> incoming.saveProfile(source, envelope.messageId, payload)
-            is Payload.GroupUpdate, is Payload.GroupLeave, null -> IncomingResult.Refused
+            is Payload.GroupUpdate -> groups.applyUpdate(source, envelope.messageId, payload)
+            is Payload.GroupLeave -> groups.applyLeave(source, envelope.messageId, payload)
+            null -> IncomingResult.Refused
         }
     }
 }

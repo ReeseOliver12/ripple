@@ -2,6 +2,7 @@
 
 package com.example.ripple
 
+import com.example.ripple.data.GroupStore
 import com.example.ripple.data.IncomingStore
 import com.example.ripple.data.OutgoingStore
 import com.example.ripple.data.Settings
@@ -14,6 +15,7 @@ import com.example.ripple.data.SqlProfileRepository
 import com.example.ripple.data.ThemeMode
 import com.example.ripple.domain.AppClock
 import com.example.ripple.domain.ChatActions
+import com.example.ripple.domain.GroupActions
 import com.example.ripple.domain.IdGenerator
 import com.example.ripple.domain.IncomingMessage
 import com.example.ripple.domain.MessagingEngine
@@ -79,9 +81,13 @@ class TestApp(private val scope: TestScope) {
 
     val outgoing = OutgoingStore(db, clock, ids)
     val incoming = IncomingStore(db, clock)
+    val groupStore = GroupStore(db, clock, ids)
     val sessions = SessionManager(identity, mesh, clock, ids, scope.backgroundScope)
     val outbox = Outbox(outgoing, sessions, identity, mesh, scope.backgroundScope)
-    val receiver = Receiver(incoming, outgoing, sessions, identity, { notified += it }, config)
+    val receiver = Receiver(
+        incoming, outgoing, groupStore, outbox, sessions, identity, { notified += it }, config,
+    )
+    val groupActions = GroupActions(groupStore, outbox)
     val engine = MessagingEngine(
         mesh, receiver, sessions, outbox, outgoing, contacts, clock, config, scope.backgroundScope,
     )
