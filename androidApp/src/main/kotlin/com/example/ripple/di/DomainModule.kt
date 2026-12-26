@@ -3,14 +3,23 @@ package com.example.ripple.di
 import com.example.ripple.data.GroupStore
 import com.example.ripple.data.IncomingStore
 import com.example.ripple.data.OutgoingStore
+import com.example.ripple.domain.AppVisibility
 import com.example.ripple.domain.ChatActions
+import com.example.ripple.domain.ContactActions
+import com.example.ripple.domain.Enrollment
 import com.example.ripple.domain.GroupActions
+import com.example.ripple.domain.MeshController
 import com.example.ripple.domain.MessageNotifier
 import com.example.ripple.domain.MessagingEngine
 import com.example.ripple.domain.Outbox
+import com.example.ripple.domain.PeerDirectory
+import com.example.ripple.domain.PermissionMonitor
+import com.example.ripple.domain.PermissionSource
 import com.example.ripple.domain.Receiver
 import com.example.ripple.domain.SessionManager
+import com.example.ripple.service.AndroidPermissionSource
 import com.example.ripple.service.DeliverySink
+import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val domainModule = module {
@@ -24,4 +33,12 @@ val domainModule = module {
     single { MessagingEngine(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { ChatActions(get(), get(), get(), get()) }
     single { GroupActions(get(), get()) }
+
+    single { Enrollment(get(), get(), get(), get()) }
+    single<PermissionSource> { AndroidPermissionSource(androidContext()) }
+    single { PermissionMonitor(get()) }
+    single { AppVisibility() }
+    single { MeshController(get(), get(), get(), get(), get(), get()) }
+    single { PeerDirectory(get(), get(), get()) }
+    single { ContactActions(get(), get(), get(), get(), get(), get(), get()) }
 }
