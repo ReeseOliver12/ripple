@@ -50,6 +50,8 @@ class MessagingEngine(
             val appeared = now - before
             val gone = before - now
             before = now
+            // Nobody is signed in, for example right after a wipe, so save nothing.
+            if (outgoing.me() == null) return@collect
             (appeared + gone).forEach { contacts.setLastSeen(it, clock.now()) }
             appeared.forEach { peerId ->
                 outbox.resend(outgoing.prepareResend(peerId))
