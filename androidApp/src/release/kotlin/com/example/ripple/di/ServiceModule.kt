@@ -1,0 +1,18 @@
+package com.example.ripple.di
+
+import com.example.ripple.AppConfig
+import com.example.ripple.service.BackendService
+import com.example.ripple.service.IdentityService
+import com.example.ripple.service.MeshService
+import com.example.ripple.service.UnavailableBackendService
+import com.example.ripple.service.UnavailableIdentityService
+import com.example.ripple.service.UnavailableMeshService
+import org.koin.dsl.module
+
+/** Release wiring. Replace each Unavailable class with the real adapter when it exists. */
+val serviceModule = module {
+    single { AppConfig() }
+    single<MeshService> { UnavailableMeshService() }
+    single<IdentityService> { UnavailableIdentityService() }
+    single<BackendService> { UnavailableBackendService() }
+}
