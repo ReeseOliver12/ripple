@@ -11,8 +11,14 @@ import com.example.ripple.model.PeerId
 import com.example.ripple.model.RequestState
 
 sealed interface IncomingResult {
-    /** Saved. [message] is set only when there is something new to show. */
-    data class Accepted(val message: IncomingMessage? = null) : IncomingResult
+    /**
+     * Saved. [message] is set only when there is something new to show.
+     * [notify] lists peers who now have an envelope waiting.
+     */
+    data class Accepted(
+        val message: IncomingMessage? = null,
+        val notify: Set<PeerId> = emptySet(),
+    ) : IncomingResult
     data object Refused : IncomingResult
 }
 
