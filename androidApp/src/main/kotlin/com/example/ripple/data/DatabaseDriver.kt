@@ -1,7 +1,7 @@
 package com.example.ripple.data
 
 import android.content.Context
-import app.cash.sqldelight.db.QueryResult
+import androidx.sqlite.db.SupportSQLiteDatabase
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import com.example.ripple.data.db.RippleDatabase
@@ -18,18 +18,18 @@ fun openEncryptedDatabase(context: Context): SqlDriver {
         context.deleteDatabase(DATABASE_NAME)
         key.create()
     }
-    val driver = AndroidSqliteDriver(
+    return AndroidSqliteDriver(
         schema = RippleDatabase.Schema,
         context = context,
         name = DATABASE_NAME,
         factory = SupportOpenHelperFactory(passphrase),
+        callback = OverwriteDeletedRows(),
     )
-    // Overwrite deleted rows with zeros.
-    driver.executeQuery(
-        identifier = null,
-        sql = "PRAGMA secure_delete = ON",
-        mapper = { cursor -> QueryResult.Value(cursor.next().value) },
-        parameters = 0,
-    )
-    return driver
+}
+
+private class OverwriteDeletedRows : AndroidSqliteDriver.Callback(RippleDatabase.Schema) {
+    override fun onConfigure(db: SupportSQLiteDatabase) {
+        super.onConfigure(db)
+        db.query("PRAGMA secure_delete = ON").use { it.moveToFirst() }
+    }
 }

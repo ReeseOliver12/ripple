@@ -85,7 +85,7 @@ class SqlMessageRepository(
 
     override fun observe(senderId: PeerId, messageId: String): Flow<Message?> =
         combine(db.oneOrNull(db.database.messageQueries.byKey(senderId.value, messageId)), names) { row, names ->
-            row?.takeIf { it.deleted == 0L }?.toMessage(names.nameOf(row.senderId))
+            row?.takeIf { it.deleted == 0L }?.let { it.toMessage(names.nameOf(it.senderId)) }
         }
 
     override fun observeDeliveries(messageId: String): Flow<List<Delivery>> =
