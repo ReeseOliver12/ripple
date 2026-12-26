@@ -23,4 +23,6 @@ data class PermissionItem(
 
 enum class RadioBanner { NONE, PERMISSION_REQUIRED, RADIO_OFF, UNSUPPORTED }
 
+enum class ScanResult { VERIFIED, CONTACT_ADDED, MISMATCH, OWN_CODE, NOT_A_RIPPLE_CODE }
+
 enum class CertificateState { NONE, VALID, RENEW_SOON, EXPIRED }
