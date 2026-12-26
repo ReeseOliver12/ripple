@@ -14,6 +14,13 @@ enum class AppPermission {
     val neededByMesh: Boolean get() = this != NOTIFICATIONS
 }
 
+data class PermissionItem(
+    val permission: AppPermission,
+    val granted: Boolean,
+    /** Pass these to the Android permission request. */
+    val androidPermissions: List<String>,
+)
+
 enum class RadioBanner { NONE, PERMISSION_REQUIRED, RADIO_OFF, UNSUPPORTED }
 
 enum class CertificateState { NONE, VALID, RENEW_SOON, EXPIRED }

@@ -1,13 +1,6 @@
 package com.example.ripple.ui.permissions
 
-import com.example.ripple.model.AppPermission
-
-data class PermissionItem(
-    val permission: AppPermission,
-    val granted: Boolean,
-    /** Pass these to the Android permission request. */
-    val androidPermissions: List<String>,
-)
+import com.example.ripple.model.PermissionItem
 
 data class PermissionsUiState(
     val items: List<PermissionItem> = emptyList(),
