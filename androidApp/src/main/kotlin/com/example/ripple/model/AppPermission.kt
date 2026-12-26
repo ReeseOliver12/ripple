@@ -1,0 +1,19 @@
+package com.example.ripple.model
+
+/** One line on the permission screen. Each may cover several Android permissions. */
+enum class AppPermission {
+    BLUETOOTH,
+    NEARBY_WIFI,
+
+    /** Needed for discovery on Android 12 and older only. */
+    LOCATION,
+    LOCAL_NETWORK,
+    NOTIFICATIONS;
+
+    /** Mesh can start without notifications. */
+    val neededByMesh: Boolean get() = this != NOTIFICATIONS
+}
+
+enum class RadioBanner { NONE, PERMISSION_REQUIRED, RADIO_OFF, UNSUPPORTED }
+
+enum class CertificateState { NONE, VALID, RENEW_SOON, EXPIRED }
