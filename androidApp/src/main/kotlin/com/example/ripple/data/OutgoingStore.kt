@@ -200,7 +200,16 @@ class OutgoingStore(
         val toCancel = deliveryQueries.forConversation(conversationId).executeAsList().cancellable()
         deliveryQueries.deleteForConversation(conversationId)
         messageQueries.removeConversation(conversationId)
-        conversationQueries.delete(conversationId)
+        val row = conversationQueries.byId(conversationId).executeAsOneOrNull()
+        val activeGroup = row?.type == ConversationType.GROUP.name &&
+            findGroup(row.targetId)?.state == GroupState.ACTIVE
+        if (activeGroup) {
+            // Still a member, so the empty chat stays in the list.
+            conversationQueries.setUnread(0L, conversationId)
+            conversationQueries.setDraft("", conversationId)
+        } else {
+            conversationQueries.delete(conversationId)
+        }
         toCancel
     }
 
