@@ -20,10 +20,11 @@ It needs Node 24 or newer and has no other dependencies.
    ```
    In PowerShell: `$env:GOOGLE_CLIENT_ID="your-web-client-id"; npm start`
 4. Host it behind HTTPS. Android blocks plain `http://` by default.
-5. Put the address and the web client ID in `src/release/kotlin/com/example/ripple/di/ServiceModule.kt`:
+5. Put the address in `src/release/kotlin/com/example/ripple/di/ServiceModule.kt`:
    ```kotlin
-   single { AppConfig(googleServerClientId = "...", backendUrl = "https://...") }
+   single { AppConfig(backendUrl = "https://...") }
    ```
+   The web client ID is already in `AppConfig.kt`. Change it there if you make a new one.
 
 | Setting | Default |
 |---|---|

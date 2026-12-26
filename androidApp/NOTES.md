@@ -22,7 +22,7 @@ What needs a real phone, because no unit test covers it:
 - SQLCipher, the Keystore key and DataStore
 - Permission dialogs on Android 11, 12, 13 and 17
 - Notifications with the app closed, and tapping one
-- Google sign-in with the login server, which needs a client ID, a hosted server and the real identity service
+- Google sign-in with the login server, which needs the SHA-1 in Google Cloud, a hosted server and the real identity service
 - The debug screen
 
 If SQLDelight or the Kotlin serialization plugin fails to load, first try adding both to the root `build.gradle.kts` with `apply false`. They are applied only in `androidApp/build.gradle.kts`, because the root file was off limits.
@@ -31,15 +31,24 @@ If SQLDelight or the Kotlin serialization plugin fails to load, first try adding
 
 | Value | Where |
 |---|---|
-| Google **web** client ID | `AppConfig(googleServerClientId = "...")` in `src/release/.../di/ServiceModule.kt` |
-| Login server address, `https://...` | `AppConfig(backendUrl = "...")` in the same file |
+| Google **web** client ID | Done, in `AppConfig.kt`. Start the server with the same ID in `GOOGLE_CLIENT_ID` |
+| Google **Android** client ID | Created in Google Cloud with the SHA-1. Nothing to paste in the code. See below |
+| Login server address, `https://...` | `AppConfig(backendUrl = "...")` in `src/release/.../di/ServiceModule.kt` |
 | Server signing key | Made with `npm run keygen`. See `backend/README.md` |
 | Server public key | Printed by `npm run keygen`. The Security and Desktop teams pin it |
 | AI PC's PeerID, 32 hex characters | `AppConfig(aiPeerId = PeerId("..."))` in the same file |
 | Real Mesh and Identity adapters | Replace the two `Unavailable...` classes in the same file |
 | Real screens | Replace `RippleRoot()` in `src/release/.../RippleRoot.kt` and `src/debug/.../RippleRoot.kt` |
 
-The app's package name and signing certificate SHA-1 must also be registered in Google Cloud for sign-in to work.
+## Testing real Google sign-in
+
+1. Run `./gradlew :androidApp:signingReport` and copy the SHA-1 under `Variant: debug`.
+2. In the same Google Cloud project as the web client ID, create an **Android** OAuth client with package name `com.example.ripple` and that SHA-1.
+3. If the consent screen is in testing mode, add your Google account as a test user.
+4. Set `USE_REAL_GOOGLE_SIGN_IN` to `true` in `src/debug/.../di/ServiceModule.kt` and run on a phone or emulator with Google Play and a Google account.
+5. If it fails, search Logcat for `RippleSignIn`.
+
+Each computer has its own debug SHA-1, so each one needs its own Android client. The release signing key needs one too. The certificate stays simulated in debug.
 
 Until the real Identity adapter exists, a release build stops at sign-in and shows "unavailable", even with the server running. The keys and proofs that the server checks come from the Security team's code.
 
