@@ -41,6 +41,9 @@ class FakeMeshService(private val scope: CoroutineScope) : MeshService {
     /** Called when an envelope reaches a simulated peer. Needs [autoDeliver]. */
     var onDelivered: suspend (Envelope) -> Unit = {}
 
+    /** Called when Mesh goes from stopped to started. */
+    var onStarted: () -> Unit = {}
+
     val sent = CopyOnWriteArrayList<Envelope>()
     val cancelled = CopyOnWriteArrayList<String>()
 
@@ -57,13 +60,16 @@ class FakeMeshService(private val scope: CoroutineScope) : MeshService {
     }
 
     override suspend fun start() {
+        if (started) return
         started = true
+        onStarted()
     }
 
     override suspend fun stop() {
         started = false
         deliveries.values.forEach { it.cancel() }
         deliveries.clear()
+        peers.value = emptyList()
     }
 
     override suspend fun discover() = Unit

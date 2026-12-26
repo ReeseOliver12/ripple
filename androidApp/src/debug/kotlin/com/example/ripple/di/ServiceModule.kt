@@ -1,6 +1,7 @@
 package com.example.ripple.di
 
 import com.example.ripple.AppConfig
+import com.example.ripple.fake.DemoPeers
 import com.example.ripple.fake.FakeBackendService
 import com.example.ripple.fake.FakeIdentityService
 import com.example.ripple.fake.FakeMeshService
@@ -13,8 +14,13 @@ import org.koin.dsl.module
 
 /** Debug wiring. Everything here is simulated. */
 val serviceModule = module {
-    single { AppConfig() }
-    single { FakeMeshService(get()).apply { autoDeliver = true } }
+    single { AppConfig(aiPeerId = DemoPeers.AI_PC) }
+    single {
+        FakeMeshService(get()).also { mesh ->
+            mesh.autoDeliver = true
+            DemoPeers(mesh, get(), get()).start()
+        }
+    }
     single<MeshService> { get<FakeMeshService>() }
     single { FakeIdentityService() }
     single<IdentityService> { get<FakeIdentityService>() }
