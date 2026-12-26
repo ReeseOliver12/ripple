@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            App()
+            RippleRoot()
         }
         // After a rotation the same intent comes back, so only a fresh start counts.
         if (savedInstanceState == null) openChatFrom(intent)
