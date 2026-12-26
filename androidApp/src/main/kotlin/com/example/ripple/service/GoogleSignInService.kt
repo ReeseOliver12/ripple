@@ -1,6 +1,7 @@
 package com.example.ripple.service
 
 import android.content.Context
+import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -34,7 +35,9 @@ class GoogleSignInService(
             }
         } catch (_: GetCredentialCancellationException) {
             SignInResult.Cancelled
-        } catch (_: GetCredentialException) {
+        } catch (error: GetCredentialException) {
+            // Usually a wrong SHA-1 or package name in Google Cloud, or no Google account on the phone.
+            Log.w(TAG, "Google sign-in failed: ${error.type}: ${error.message}")
             SignInResult.Failed
         } catch (_: GoogleIdTokenParsingException) {
             SignInResult.Failed
@@ -47,5 +50,9 @@ class GoogleSignInService(
         } catch (_: ClearCredentialException) {
             // Nothing was saved, or Google Play services is missing.
         }
+    }
+
+    private companion object {
+        const val TAG = "RippleSignIn"
     }
 }
