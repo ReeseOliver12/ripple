@@ -8,6 +8,7 @@ import com.example.ripple.di.appModule
 import com.example.ripple.di.dataModule
 import com.example.ripple.di.domainModule
 import com.example.ripple.di.serviceModule
+import com.example.ripple.di.viewModelModule
 import com.example.ripple.domain.AppStarter
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -17,7 +18,7 @@ class RippleApplication : Application() {
         super.onCreate()
         val koin = startKoin {
             androidContext(this@RippleApplication)
-            modules(appModule, dataModule, domainModule, serviceModule)
+            modules(appModule, dataModule, domainModule, viewModelModule, serviceModule)
         }.koin
         val starter = koin.get<AppStarter>()
         starter.onProcessStart()
