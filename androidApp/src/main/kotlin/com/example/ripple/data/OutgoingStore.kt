@@ -197,7 +197,7 @@ class OutgoingStore(
 
     /** Returns the envelopes to cancel in Mesh. */
     suspend fun deleteConversation(conversationId: String): List<String> = db.transaction {
-        val toCancel = deliveryQueries.forConversation(conversationId).executeAsList().cancellable()
+        val toCancel = deliveryQueries.forConversation(conversationId, ::DeliveryRow).executeAsList().cancellable()
         deliveryQueries.deleteForConversation(conversationId)
         messageQueries.removeConversation(conversationId)
         val row = conversationQueries.byId(conversationId).executeAsOneOrNull()

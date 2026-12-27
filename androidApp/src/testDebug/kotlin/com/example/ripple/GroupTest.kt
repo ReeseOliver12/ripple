@@ -22,8 +22,8 @@ class GroupTest {
         listOf(ALICE, BOB, CAROL).forEach { chatWith(it) }
     }
 
-    private suspend fun TestApp.createGroup(vararg members: PeerId): String =
-        assertNotNull(groupActions.create("Team", members.toList())).also { settle() }
+    private suspend fun TestApp.createGroup(one: PeerId, two: PeerId): String =
+        assertNotNull(groupActions.create("Team", listOf(one, two))).also { settle() }
 
     private fun update(
         version: Long,
