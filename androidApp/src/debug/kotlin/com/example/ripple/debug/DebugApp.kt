@@ -20,10 +20,10 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ripple.data.ThemeMode
 import com.example.ripple.model.Conversation
+import com.example.ripple.ui.app.koinViewModel
 import com.example.ripple.ui.home.HomeAction
 import com.example.ripple.ui.home.HomeViewModel
 import com.example.ripple.ui.name.NameAction
@@ -161,14 +161,5 @@ private fun HomePage() {
             is Place.Scan -> ScanPage(place.peerId)
             is Place.GroupInfo -> GroupInfoPage(place.groupId)
         }
-    }
-}
-
-/** Runs [shown] while the page is on screen and resumed, and [hidden] afterwards. */
-@Composable
-internal fun WhileOnScreen(key: String, shown: () -> Unit, hidden: () -> Unit) {
-    LifecycleResumeEffect(key) {
-        shown()
-        onPauseOrDispose { hidden() }
     }
 }

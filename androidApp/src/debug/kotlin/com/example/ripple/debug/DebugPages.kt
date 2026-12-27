@@ -11,6 +11,8 @@ import com.example.ripple.data.ThemeMode
 import com.example.ripple.model.Conversation
 import com.example.ripple.model.Message
 import com.example.ripple.notification.BatteryOptimization
+import com.example.ripple.ui.app.WhileOnScreen
+import com.example.ripple.ui.app.koinViewModel
 import com.example.ripple.ui.assistant.AssistantAction
 import com.example.ripple.ui.assistant.AssistantViewModel
 import com.example.ripple.ui.chat.ChatAction

@@ -1,155 +1,99 @@
 package com.example.ripple.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.ripple.R
 
+/** The colours of the Figma design. Every screen uses these names, so one screen works in both modes. */
 @Immutable
 data class RippleColors(
     val isDark: Boolean,
-    val bg: Color,
+    /** Behind everything, and inside text fields. */
+    val base: Color,
+    /** Cards, headers and the tab bar. */
     val panel: Color,
+    /** Icon tiles, second buttons and our own messages. */
     val wash: Color,
     val line: Color,
     val ink: Color,
     val muted: Color,
     val accent: Color,
-    val onAccent: Color,
-    val radarDot: Color,
-    val backgroundBrush: Brush,
-    val base: Color,
-    val blue: Color,
+    val primary: Color,
+    val onPrimary: Color,
+    /** Online and connected. */
     val mint: Color,
-    val mintWash: Color
+    val mintWash: Color,
+    /** Failed and blocked. */
+    val bad: Color,
+    val badWash: Color,
 )
 
 val DarkRipple = RippleColors(
     isDark = true,
-    bg = Color(0xFF0A0F24),
-    panel = Color(0xFF141C3B),
-    wash = Color(0xFF1E2B58),
-    line = Color(0x2E9BB6FF),
-    ink = Color(0xFFF6F8FF),
-    muted = Color(0xFFA7B3D1),
-    accent = Color(0xFFAEC6FF),
-    onAccent = Color(0xFF0B132B),
-    radarDot = Color(0xFF6BE0C8),
-    backgroundBrush = Brush.verticalGradient(
-        0.0f to Color(0xFF0D3B4C),
-        0.42f to Color(0xFF0B1028),
-        1.0f to Color(0xFF24164D)
-    ),
-    base = Color(0xFF0A0F24),
-    blue = Color(0xFF3B6EFF),
-    mint = Color(0xFF6BE0C8),
-    mintWash = Color(0x266BE0C8)
+    base = Color(0xFF0D1124),
+    panel = Color(0xFF171E36),
+    wash = Color(0xFF202E52),
+    line = Color(0xFF303A57),
+    ink = Color(0xFFF4F6FF),
+    muted = Color(0xFFACB9D7),
+    accent = Color(0xFFA9C5FF),
+    primary = Color(0xFFA7C5FF),
+    onPrimary = Color(0xFF102052),
+    mint = Color(0xFF83EACB),
+    mintWash = Color(0xFF173631),
+    bad = Color(0xFFFFAEBD),
+    badWash = Color(0xFF492337),
 )
 
 val LightRipple = RippleColors(
     isDark = false,
-    bg = Color(0xFFECEFFA),
+    base = Color(0xFFEEF2FC),
     panel = Color(0xFFFFFFFF),
-    wash = Color(0xFFDDE4FA),
-    line = Color(0x26101B42),
-    ink = Color(0xFF0D1636),
-    muted = Color(0xFF5A6582),
-    accent = Color(0xFF2B56D6),
-    onAccent = Color(0xFFFFFFFF),
-    radarDot = Color(0xFF1E6F5C),
-    backgroundBrush = Brush.verticalGradient(
-        0.0f to Color(0xFFD9EEF7),
-        0.45f to Color(0xFFEAF0FF),
-        1.0f to Color(0xFFE1DCFA)
-    ),
-    base = Color(0xFFECEFFA),
-    blue = Color(0xFF2B56D6),
-    mint = Color(0xFF1E6F5C),
-    mintWash = Color(0x1F1E6F5C)
+    wash = Color(0xFFE4ECFE),
+    line = Color(0xFFD2DBF0),
+    ink = Color(0xFF101A35),
+    muted = Color(0xFF4D5D7D),
+    accent = Color(0xFF254DB1),
+    primary = Color(0xFF315AD0),
+    onPrimary = Color(0xFFFFFFFF),
+    mint = Color(0xFF116450),
+    mintWash = Color(0xFFD8F5EB),
+    bad = Color(0xFF9F2C48),
+    badWash = Color(0xFFFDE7ED),
 )
 
 val LocalRipple = staticCompositionLocalOf { DarkRipple }
 
-private val RippleDarkColorScheme = darkColorScheme(
-    primary = DarkRipple.accent,
-    onPrimary = DarkRipple.onAccent,
-    background = DarkRipple.bg,
-    onBackground = DarkRipple.ink,
-    surface = DarkRipple.panel,
-    onSurface = DarkRipple.ink,
-    surfaceVariant = DarkRipple.wash,
-    onSurfaceVariant = DarkRipple.muted,
-    outline = DarkRipple.line
-)
-
-private val RippleLightColorScheme = lightColorScheme(
-    primary = LightRipple.accent,
-    onPrimary = LightRipple.onAccent,
-    background = LightRipple.bg,
-    onBackground = LightRipple.ink,
-    surface = LightRipple.panel,
-    onSurface = LightRipple.ink,
-    surfaceVariant = LightRipple.wash,
-    onSurfaceVariant = LightRipple.muted,
-    outline = LightRipple.line
-)
-
-private val RippleShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(17.dp),
-    large = RoundedCornerShape(24.dp)
-)
-
-private val RippleTypography = Typography(
-    headlineLarge = TextStyle(
-        fontSize = 40.sp,
-        lineHeight = 44.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = (-0.8).sp
-    ),
-    bodyMedium = TextStyle(
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.Normal
-    ),
-    labelSmall = TextStyle(
-        fontSize = 10.sp,
-        lineHeight = 14.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.6.sp
-    )
+val Inter = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
 )
 
 @Composable
-fun RippleTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
-) {
-    val tokens = if (darkTheme) DarkRipple else LightRipple
-    val colorScheme = if (darkTheme) RippleDarkColorScheme else RippleLightColorScheme
-
-    CompositionLocalProvider(LocalRipple provides tokens) {
+fun RippleTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
+    val r = if (darkTheme) DarkRipple else LightRipple
+    val scheme = if (darkTheme) darkColorScheme() else lightColorScheme()
+    CompositionLocalProvider(LocalRipple provides r) {
         MaterialTheme(
-            colorScheme = colorScheme,
-            typography = RippleTypography,
-            shapes = RippleShapes,
-            content = content
+            colorScheme = scheme.copy(
+                primary = r.primary, onPrimary = r.onPrimary,
+                background = r.base, onBackground = r.ink,
+                surface = r.panel, onSurface = r.ink,
+                surfaceVariant = r.wash, onSurfaceVariant = r.muted,
+                outline = r.line, error = r.bad,
+            ),
+            content = content,
         )
     }
 }
-
-fun ripplePanelRadius(defaultRadius: Dp = 17.dp): Dp = defaultRadius

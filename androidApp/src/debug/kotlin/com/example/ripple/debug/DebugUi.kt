@@ -24,18 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ripple.model.Reachability
-import org.koin.core.context.GlobalContext
-import org.koin.core.parameter.parametersOf
-
-/** Gets a view model from Koin. [args] are the IDs it needs. */
-@Composable
-internal inline fun <reified T : ViewModel> koinViewModel(vararg args: String): T {
-    val key = T::class.java.name + args.joinToString(prefix = ":")
-    return viewModel(key = key) { GlobalContext.get().get<T> { parametersOf(*args) } }
-}
 
 @Composable
 internal fun Page(title: String, content: @Composable ColumnScope.() -> Unit) {

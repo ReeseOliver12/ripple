@@ -25,6 +25,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.viewmodelKtx)
+    implementation(libs.androidx.lifecycle.viewmodelCompose)
+    implementation(libs.androidx.lifecycle.runtimeCompose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.playServices)
@@ -32,6 +34,8 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutinesAndroid)
     implementation(libs.kotlinx.serializationJson)
+    // QR codes: drawing them and reading them with the camera.
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation(libs.androidx.sqlite)
     implementation(libs.sqlcipher.android)
     implementation(libs.sqldelight.androidDriver)
@@ -39,10 +43,6 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
-    debugImplementation(libs.compose.foundation)
-    debugImplementation(libs.compose.material3)
-    debugImplementation(libs.androidx.lifecycle.viewmodelCompose)
-    debugImplementation(libs.androidx.lifecycle.runtimeCompose)
 
     testImplementation(libs.kotlin.testJunit)
     testImplementation(libs.kotlinx.coroutinesTest)
