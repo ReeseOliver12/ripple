@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class MessageInfoViewModel(
-    senderId: PeerId,
+    private val senderId: PeerId,
     private val messageId: String,
     messages: MessageRepository,
     private val chat: ChatActions,
@@ -25,6 +25,7 @@ class MessageInfoViewModel(
     fun onAction(action: MessageInfoAction) {
         when (action) {
             MessageInfoAction.Retry -> viewModelScope.launch { chat.retry(messageId) }
+            MessageInfoAction.Delete -> viewModelScope.launch { chat.deleteMessage(senderId, messageId) }
         }
     }
 }

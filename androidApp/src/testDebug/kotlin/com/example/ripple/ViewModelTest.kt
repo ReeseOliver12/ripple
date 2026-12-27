@@ -11,6 +11,8 @@ import com.example.ripple.ui.chat.ChatViewModel
 import com.example.ripple.ui.chats.ChatsViewModel
 import com.example.ripple.ui.groupcreate.CreateGroupAction
 import com.example.ripple.ui.groupcreate.CreateGroupViewModel
+import com.example.ripple.ui.messageinfo.MessageInfoAction
+import com.example.ripple.ui.messageinfo.MessageInfoViewModel
 import com.example.ripple.ui.start.StartStep
 import com.example.ripple.ui.start.StartViewModel
 import kotlin.test.AfterTest
@@ -54,6 +56,20 @@ class ViewModelTest {
     private fun TestApp.chatViewModel(id: String) = ChatViewModel(
         id, conversations, messages, contacts, groups, directory, chat, contactActions, visibility, SilentPoster,
     )
+
+    @Test
+    fun messageInfoDeletesOnlyThatMessage() = runTest {
+        val app = startApp()
+        val id = app.chatWith(ALICE)
+        app.chat.send(id, "keep")
+        app.chat.send(id, "delete")
+        app.settle()
+        val message = app.messagesIn(id).single { it.body == "delete" }
+        val model = MessageInfoViewModel(message.senderId, message.id, app.messages, app.chat)
+        model.onAction(MessageInfoAction.Delete)
+        app.settle()
+        assertEquals(listOf("keep"), app.messagesIn(id).map { it.body })
+    }
 
     @Test
     fun chatSendsAndClearsTheDraft() = runTest {

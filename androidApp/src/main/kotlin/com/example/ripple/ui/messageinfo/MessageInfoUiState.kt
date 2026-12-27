@@ -11,4 +11,5 @@ data class MessageInfoUiState(
 
 sealed interface MessageInfoAction {
     data object Retry : MessageInfoAction
+    data object Delete : MessageInfoAction
 }
