@@ -24,7 +24,7 @@ Portable core lives in `mesh/src/commonMain/kotlin/com/example/ripple/mesh/outbo
 
 ## Missing production persistence & ownership decision needed
 
-`mesh/AGENTS.md` calls for a SQLite-backed store behind `OutboxStore`, while root `AGENTS.md` assigns Android local persistence to `androidApp/` and desktop background/local storage to `desktopApp/` (and `mesh/AGENTS.md` lists `:mesh-linux` / local storage adapter). Upstream PR #10 added `sqldelight` (`2.4.1`), `sqlcipher-android` (`4.22.0`), and `androidx-sqlite` (`2.7.1`) to the root `gradle/libs.versions.toml` for `androidApp/` (which uses them for its app-layer `Outbox.kt` / `Delivery.sq` plaintext outgoing queue, separate from F9's sealed-byte `OutboxStore`), but no SQLite dependency is declared in `mesh/build.gradle.kts`, no Mesh SQLite adapter has been implemented, and no `:mesh-android` / `:mesh-linux` submodules exist yet.
+`mesh/AGENTS.md` calls for a SQLite-backed store behind `OutboxStore` within the existing `:mesh` module (`commonMain`/`androidMain`/`commonTest`), while root `AGENTS.md` assigns Android local persistence to `androidApp/` and desktop background/local storage to `desktopApp/`. Upstream PR #10 added `sqldelight` (`2.4.1`), `sqlcipher-android` (`4.22.0`), and `androidx-sqlite` (`2.7.1`) to the root `gradle/libs.versions.toml` for `androidApp/` (which uses them for its app-layer `Outbox.kt` / `Delivery.sq` plaintext outgoing queue, separate from F9's sealed-byte `OutboxStore`), but no SQLite dependency is declared in `mesh/build.gradle.kts` and no Mesh SQLite adapter has been implemented.
 
 Before production durability is complete, the teams must decide:
 1. **Ownership**: Whether `androidApp/` and `desktopApp/` provide platform SQLite implementations of `OutboxStore`, or whether `mesh/` owns SQLite adapters in `androidMain`/`jvmMain`.
@@ -37,7 +37,7 @@ Before production durability is complete, the teams must decide:
    - Terminal transitions must update `state`/`terminatedAtEpochMillis` and set `envelopeBytes = NULL` (or delete pending-bytes row) inside the **same transaction**.
    - `markDelivered` and `markCancelled` must check deadline expiry first and settle `EXPIRED`/`UNCONFIRMED` (returning `AlreadyTerminal`) if `nowEpochMillis >= expiresAt`.
    - Terminal tombstone retention/pruning policy (how long `DELIVERED`, `UNCONFIRMED`, `EXPIRED`, `CANCELLED` rows are kept before deletion without breaking idempotency across active packet lifetimes).
-   - WAL / fsync durability verification across real process kill and restart on Android and Linux/JVM.
+   - WAL / fsync durability verification across real process kill and restart on Android and Windows/JVM.
 
 ## What F10 needs to integrate
 
