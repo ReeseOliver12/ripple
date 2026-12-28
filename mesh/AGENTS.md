@@ -2,7 +2,7 @@
 
 ## Scope
 
-**Use Google Nearby Connections first** for Android ↔ Android and Android ↔ Windows. Start with the [Nearby integration guide](NEARBY_INTEGRATION.md) for the work order, existing PR files, team decisions and hardware checks. Keep the F1–F15 numbers stable.
+**Use Google Nearby Connections first** for Android ↔ Android and Android ↔ Windows. Start with the [Nearby integration guide](INTEGRATE_NEARBY.md) for the work order, existing PR files, team decisions and hardware checks. Keep the F1–F15 numbers stable.
 
 Use `P2P_CLUSTER` and service ID `com.ripple.mesh`. Nearby connects immediate neighbours. Ripple forwards sealed frames across hops and confirms delivery per recipient. Require no shared router, internet, online login or running desktop for phone messaging.
 
@@ -217,7 +217,7 @@ Unsigned integers use big-endian order. Encode `length:u32 | version:u8 | kind:u
 
 - Coordinate the C++ helper with Desktop. Test synthetic bytes and reconnect early using F2–F4. Run without shared Wi-Fi, then separately with Wi-Fi disabled. Record results before relying on Windows support.
 - Apply F5–F10 unchanged. Expose the desktop capability after verification. Route through a phone using a previously shared verified desktop ID. The PC accepts addressed requests and does not relay.
-- Send each sealed response part as new DATA with a distinct message ID addressed to the original sender. Route receipts independently in both directions. See the [integration guide](NEARBY_INTEGRATION.md) for fallback criteria.
+- Send each sealed response part as new DATA with a distinct message ID addressed to the original sender. Route receipts independently in both directions. See the [integration guide](INTEGRATE_NEARBY.md) for fallback criteria.
 
 ### F14. Traffic limits and diagnostics
 
